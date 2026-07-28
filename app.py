@@ -373,6 +373,3 @@ def delete_student():
 
     return redirect('/')
 
-
-
-app.run(debug=True)
