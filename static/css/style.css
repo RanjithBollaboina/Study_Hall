@@ -1,0 +1,94 @@
+body{
+    background: linear-gradient(135deg,#0f172a,#2563eb,#38bdf8);
+    min-height:100vh;
+}
+
+.title{
+    text-align:center;
+    color:white;
+    padding:30px;
+    font-weight:bold;
+}
+
+.card-box{
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    color:white;
+    margin-top:20px;
+    box-shadow:0px 10px 20px rgba(0,0,0,0.3);
+    transition:0.4s;
+}
+
+.card-box:hover{
+    transform:translateY(-8px);
+}
+
+.blue{
+    background:#2563eb;
+}
+
+.green{
+    background:#16a34a;
+}
+
+.purple{
+    background:#9333ea;
+}
+
+.orange{
+    background:#ea580c;
+}
+
+.red{
+    background:#dc2626;
+}
+
+.cyan{
+    background:#0891b2;
+}
+
+
+
+.action-btn{
+    display:block;
+    background:white;
+    color:#1e3a8a;
+    text-decoration:none;
+    text-align:center;
+    padding:20px;
+    font-size:22px;
+    font-weight:bold;
+    border-radius:15px;
+    margin-top:15px;
+    box-shadow:0px 8px 20px rgba(0,0,0,0.3);
+    transition:0.4s;
+}
+
+.action-btn:hover{
+    background:#2563eb;
+    color:white;
+    transform:scale(1.05);
+}
+
+
+
+.seat {
+    width: 50px;
+    height: 50px;
+    display: inline-block;
+    margin: 3px;
+    text-align: center;
+    line-height: 50px;
+    border-radius: 5px;
+}
+
+.booked {
+    background-color: red;
+    color: white;
+}
+
+.free {
+    background-color: green;
+    color: white;
+}

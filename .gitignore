@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+.vscode/
+.DS_Store
+env/
+*.egg-info/
+dist/
+.pytest_cache/
+
+# Node artifacts (if any)
+node_modules/
+
+# IDE files
+*.swp
