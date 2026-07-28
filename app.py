@@ -3,21 +3,43 @@ import os
 import re
 from datetime import date
 from datetime import datetime
+from pathlib import Path
 import mysql.connector
 from flask import redirect, url_for
 
 app = Flask(__name__)
+
+def load_local_env():
+    """Load local development values from .env without overriding Render variables."""
+    env_file = Path(__file__).with_name(".env")
+    if not env_file.exists():
+        return
+
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+load_local_env()
 app.config["SECRET_KEY"] = os.environ.get("FLASK_SECRET_KEY", "studyhall-local-secret")
+
+
+def get_db_connection():
+    """Create a database connection using environment variables."""
+    return mysql.connector.connect(
+        host=os.environ["DB_HOST"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        database=os.environ["DB_NAME"],
+        port=int(os.environ.get("DB_PORT", 3306)),
+    )
 
 @app.route("/")
 def dashboard():
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor(dictionary=True)
 
@@ -78,7 +100,7 @@ def dashboard():
 
 @app.route("/addStudents")
 def add_student():
-    return render_template("addStudents.html")
+    return render_template("addStudents.html", today=date.today().strftime("%Y-%m-%d"))
 
 @app.route("/saveStudent", methods=["POST"])
 def save_student():
@@ -95,6 +117,18 @@ def save_student():
         paid_fee = request.form["paid_fee"]
 
         # Server-side validation
+        if not joining_date:
+            return "❌ Validation error: Joining date is required"
+
+        try:
+            selected_date = datetime.strptime(joining_date, "%Y-%m-%d").date()
+        except ValueError:
+            return "❌ Validation error: Joining date must be a valid date"
+
+        today = date.today()
+        if selected_date > today:
+            return "❌ Validation error: Joining date cannot be tomorrow or a future date"
+
         if not re.fullmatch(r"[A-Za-z ]+", name):
             return "❌ Validation error: Name must contain only letters and spaces"
 
@@ -117,12 +151,7 @@ def save_student():
 
         pending_fee = monthly_fee_int - paid_fee_int
 
-        conn = mysql.connector.connect(
-            host="localhost",
-            user="root",
-            password="Ranjith@2000",
-            database="studyhall_db"
-        )
+        conn = get_db_connection()
 
         cursor = conn.cursor()
 
@@ -165,12 +194,7 @@ def save_student():
 @app.route("/ac_students")
 def ac_students():
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor(dictionary=True)
 
@@ -185,12 +209,7 @@ def ac_students():
 @app.route("/ac_locker")
 def ac_locker():
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor(dictionary=True)
 
@@ -206,12 +225,7 @@ def ac_locker():
 @app.route("/non_ac")
 def non_ac():
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor(dictionary=True)
 
@@ -227,12 +241,7 @@ def non_ac():
 @app.route("/pending_fee")
 def pending_fee():
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor(dictionary=True)
 
@@ -249,12 +258,7 @@ def pending_fee():
 @app.route("/mark_paid/<int:id>", methods=["POST"])
 def mark_paid(id):
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor()
 
@@ -284,12 +288,7 @@ def mark_paid(id):
 @app.route("/due7days")
 def due7days():
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor(dictionary=True)
 
@@ -322,12 +321,7 @@ def due7days():
 @app.route("/seats")
 def seats():
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor(dictionary=True)
     cursor.execute("SELECT * FROM students")
@@ -363,12 +357,7 @@ def delete_student():
 
     seat_no = request.form['seat_no']
 
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Ranjith@2000",
-        database="studyhall_db"
-    )
+    conn = get_db_connection()
 
     cursor = conn.cursor()
 
